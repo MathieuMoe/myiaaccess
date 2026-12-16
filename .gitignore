@@ -1,0 +1,4 @@
+# Paquets construits
+dist/
+build/
+*.zip

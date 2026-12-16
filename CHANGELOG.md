@@ -1,0 +1,13 @@
+# Journal des modifications — MyIAAccess
+
+## 0.1.0 — 15 décembre 2026
+
+Première version.
+
+- **Audit** (`MYIAACC_Core_Checker`) : 27 règles automatisables reliées au RGAA 4.1.2 et aux WCAG 2.1 (images, liens, champs, boutons, titres, langue, zoom, cadres, médias, tableaux, lien d’évitement, ordre de tabulation, éléments masqués focalisables). Pages clés choisies automatiquement, dont panier et commande WooCommerce. Mesure avec et sans corrections (jeton signé).
+- **Corrections côté serveur** (`MYIAACC_Core_Fixer`) : zoom, langue, titres des iframes, liens nouvelle fenêtre, aria-label des champs à texte d’exemple, lien « Aller au contenu », textes alternatifs depuis la médiathèque. Aucun script chez le visiteur.
+- **Textes alternatifs** : propositions par une IA qui lit l’image (Gemini, Claude, OpenAI, Mistral, OpenRouter), images décoratives, enregistrement dans la médiathèque.
+- **Vérifications manuelles** guidées (9 points).
+- **Déclaration d’accessibilité** au format RGAA : « non conforme » sans audit complet ; page créée en brouillon ; mention `[myiaacc_mention]`.
+- **Garde-fou** : affirmations « 100 % accessible », « conforme RGAA »… dans les contenus publiés ; détection des widgets superposés.
+- Licence et mises à jour par licences.mam-com.com (produit `myiaaccess`), clés d’IA partagées avec les autres extensions MAM-COM.
