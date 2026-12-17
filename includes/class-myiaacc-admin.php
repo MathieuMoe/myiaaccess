@@ -635,12 +635,12 @@ class MYIAACC_Admin {
 			$pr    = $all[ $id ];
 			$pos   = array_search( $id, $chain, true );
 			$on    = false !== $pos && ( 'chain' === $mode || 0 === $pos );
-			$key   = 'wpai' === $pr['type'] ? '' : MYIAACC_AI::key( $id );
-			$todo  = 'wpai' === $pr['type'] ? 'à configurer dans Réglages → Connecteurs' : ( 'custom' === $id ? 'adresse à saisir' : 'clé à saisir' );
+			$key   = in_array( $pr['type'], array( 'wpai', 'mamcom' ), true ) ? '' : MYIAACC_AI::key( $id );
+			$todo  = in_array( $pr['type'], array( 'wpai', 'mamcom' ), true ) ? 'à configurer dans Réglages → Connecteurs' : ( 'custom' === $id ? 'adresse à saisir' : 'clé à saisir' );
 			$state = MYIAACC_AI::ready( $id ) ? '<span class="myiaacc-tag is-good">prête</span>' : '<span class="myiaacc-tag">' . esc_html( $todo ) . '</span>';
 			echo '<li class="myiaacc-ai' . ( $on ? ' is-on' : '' ) . '" data-id="' . esc_attr( $id ) . '"><div class="myiaacc-ai-head"><span class="myiaacc-ai-rank" aria-hidden="true"></span><label class="myiaacc-ai-name"><input type="checkbox" class="myiaacc-ai-use" name="ai_use[]" value="' . esc_attr( $id ) . '"' . checked( $on, true, false ) . '> <b>' . esc_html( $pr['label'] ) . '</b></label>' . ( ! empty( $pr['free'] ) ? '<span class="myiaacc-tag is-good">offre gratuite</span>' : '<span class="myiaacc-tag">payant à l’usage</span>' ) . ( in_array( $id, $see, true ) ? '<span class="myiaacc-tag is-accent">lit les images</span>' : '' ) . $state; // phpcs:ignore WordPress.Security.EscapeOutput
 			echo '<span class="myiaacc-ai-move"><button type="button" class="button-link" data-move="-1" aria-label="Monter ' . esc_attr( $pr['label'] ) . '">▲</button><button type="button" class="button-link" data-move="1" aria-label="Descendre ' . esc_attr( $pr['label'] ) . '">▼</button></span><input type="hidden" class="myiaacc-ai-order" name="ai_order[' . esc_attr( $id ) . ']" value="' . esc_attr( false === $pos ? '99' : (string) ( $pos + 1 ) ) . '"></div><div class="myiaacc-ai-body">';
-			if ( 'wpai' !== $pr['type'] ) {
+			if ( ! in_array( $pr['type'], array( 'wpai', 'mamcom' ), true ) ) {
 				if ( 'custom' === $id ) {
 					echo '<label>Adresse de l’API<input type="url" name="custom_base" value="' . esc_attr( (string) MYIAACC_Settings::get( 'custom_base', '' ) ) . '" placeholder="http://localhost:11434/v1"></label>';
 				}

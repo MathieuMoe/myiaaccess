@@ -4,7 +4,7 @@ Tags: accessibilité, rgaa, wcag, woocommerce, texte alternatif
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.1
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,7 +51,14 @@ Il corrige ce qui peut l’être automatiquement et vous guide pour le reste. Se
 
 Les surcouches d’accessibilité ne corrigent pas le code des pages et gênent souvent les utilisateurs de lecteurs d’écran. MyIAAccess modifie directement le HTML envoyé.
 
+== Services externes ==
+
+* MAM-COM IA (myia.mam-com.com), si elle est cochée dans les IA : les messages envoyés à l’IA, l’adresse du site et la clé de licence (ou un jeton propre au site). Les messages sont relayés au fournisseur d’IA de MAM-COM le temps de la réponse, sans être conservés ; seul un compteur de demandes par jour est gardé.
+
 == Changelog ==
+
+= 0.3.0 =
+* Nouvelle IA « MAM-COM IA (incluse) » : fonctionne sans aucune clé à créer (licence active, ou jeton gratuit du site obtenu automatiquement), via myia.mam-com.com qui relaie vers plusieurs IA et passe à la suivante en cas de quota ou de panne. Ajoutée une fois à l’ordre des IA : en premier si aucune autre IA n’a de clé, sinon en dernier recours. Les messages ne sont pas conservés par MAM-COM.
 
 = 0.2.1 =
 * Erreurs d'IA mieux reconnues : « plus de crédit » (OpenAI) et « API non activée » (Mistral) mettent l'IA en pause 1 h avec un message clair ; une clé invalide est signalée comme telle ; une surcharge passagère (Z.ai gratuit) n'est plus prise pour un quota. Z.ai répond sans phase de réflexion, donc plus vite.

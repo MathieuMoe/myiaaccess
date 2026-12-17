@@ -15,6 +15,13 @@ class MYIAACC_AI {
 	 */
 	public static function providers() {
 		$list = array(
+			// @direct-start
+			'mamcom'     => array(
+				'label' => 'MAM-COM IA (incluse)', 'type' => 'mamcom', 'free' => true, 'base' => self::mamcom_base(),
+				'model' => 'auto', 'models' => array( 'auto' ),
+				'key_url' => '', 'note' => 'Incluse avec l’extension : aucune clé à créer. Quelques dizaines de demandes par jour sans licence, bien davantage avec une licence. Les messages ne sont pas conservés par MAM-COM.',
+			),
+			// @direct-end
 			'gemini'     => array(
 				'label' => 'Google Gemini', 'type' => 'gemini', 'free' => true,
 				'model' => 'gemini-3.5-flash-lite', 'models' => array( 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest' ),
@@ -139,7 +146,44 @@ class MYIAACC_AI {
 		return isset( $p[ $id ] ) ? $p[ $id ] : null;
 	}
 
+	// @direct-start
+	/** Adresse de MAM-COM IA (modifiable par le filtre mamcom_ai_base, ex. pour un serveur de test). */
+	public static function mamcom_base() {
+		return rtrim( (string) apply_filters( 'mamcom_ai_base', 'https://myia.mam-com.com/v1' ), '/' );
+	}
+
+	/** Clé pour MAM-COM IA : la licence si elle est active, sinon le jeton gratuit du site (commun aux extensions MAM-COM). */
+	public static function mamcom_key() {
+		if ( class_exists( 'MYIAACC_License' ) && MYIAACC_License::is_valid() && MYIAACC_License::key() ) {
+			return (string) MYIAACC_License::key();
+		}
+		return (string) get_option( 'mamcom_ai_token', '' );
+	}
+
+	/** Inscription gratuite du site auprès de MAM-COM IA (une fois ; jeton partagé par toutes les extensions MAM-COM). */
+	public static function mamcom_register() {
+		if ( get_transient( 'mamcom_ai_reg_wait' ) ) {
+			return '';
+		}
+		$res = wp_remote_post( self::mamcom_base() . '/register', array(
+			'timeout' => 15,
+			'headers' => array( 'Content-Type' => 'application/json' ),
+			'body'    => wp_json_encode( array( 'site_url' => home_url( '/' ), 'product' => 'myiaaccess', 'version' => defined( 'MYIAACC_VERSION' ) ? MYIAACC_VERSION : '' ) ),
+		) );
+		$j = is_wp_error( $res ) ? null : json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		if ( empty( $j['token'] ) || 0 !== strpos( (string) $j['token'], 'mf_' ) ) {
+			set_transient( 'mamcom_ai_reg_wait', 1, 5 * MINUTE_IN_SECONDS );
+			return '';
+		}
+		update_option( 'mamcom_ai_token', (string) $j['token'], false );
+		return (string) $j['token'];
+	}
+	// @direct-end
+
 	public static function key( $id ) {
+		if ( 'mamcom' === $id ) { // @direct-line
+			return self::mamcom_key(); // @direct-line
+		} // @direct-line
 		$const = 'MYIAACC_' . strtoupper( $id ) . '_KEY';
 		if ( defined( $const ) && constant( $const ) ) {
 			return (string) constant( $const );
@@ -193,6 +237,9 @@ class MYIAACC_AI {
 		if ( 'custom' === $id ) {
 			return (bool) self::base( 'custom' );
 		}
+		if ( 'mamcom' === $id ) { // @direct-line
+			return true; // @direct-line
+		} // @direct-line
 		if ( 'wpai' === $info['type'] ) {
 			return self::wp_ai_ready();
 		}
@@ -231,6 +278,17 @@ class MYIAACC_AI {
 			// Réglages antérieurs : principale + secours.
 			$chain = array_values( array_unique( array_filter( array( (string) MYIAACC_Settings::get( 'provider', 'gemini' ), (string) MYIAACC_Settings::get( 'provider_fallback', '' ) ) ) ) );
 		}
+		// @direct-start
+		// MAM-COM IA ajoutée une fois : en dernier recours si une autre IA a une clé, sinon en premier.
+		if ( ! get_option( 'myiaacc_mamcom_added' ) && isset( $all ) && in_array( 'mamcom', $all, true ) ) {
+			update_option( 'myiaacc_mamcom_added', 1, false );
+			if ( ! in_array( 'mamcom', $chain, true ) ) {
+				$others = array_filter( $chain, array( __CLASS__, 'ready' ) );
+				$chain  = $others ? array_merge( $chain, array( 'mamcom' ) ) : array_merge( array( 'mamcom' ), $chain );
+				MYIAACC_Settings::update( array( 'provider_chain' => $chain ) );
+			}
+		}
+		// @direct-end
 		if ( 'single' === MYIAACC_Settings::get( 'ai_mode', 'chain' ) ) {
 			$chain = array_slice( $chain, 0, 1 );
 		}
@@ -562,7 +620,13 @@ class MYIAACC_AI {
 			}
 			$msgs[] = array( 'role' => 'assistant' === $m['role'] ? 'assistant' : 'user', 'content' => $content );
 		}
+		if ( 'mamcom' === $id && '' === self::key( 'mamcom' ) ) { // @direct-line
+			self::mamcom_register(); // @direct-line
+		} // @direct-line
 		$headers = array( 'Content-Type' => 'application/json' );
+		if ( 'mamcom' === $id ) { // @direct-line
+			$headers['X-MAMCOM-Site'] = home_url( '/' ); // @direct-line
+		} // @direct-line
 		if ( self::key( $id ) ) {
 			$headers['Authorization'] = 'Bearer ' . self::key( $id );
 		}
@@ -595,6 +659,18 @@ class MYIAACC_AI {
 		$code  = wp_remote_retrieve_response_code( $res );
 		$json  = json_decode( wp_remote_retrieve_body( $res ), true );
 		$label = self::info( $id )['label'];
+		// @direct-start
+		static $mamcom_retry = false;
+		if ( 401 === (int) $code && 'mamcom' === $id && ! $mamcom_retry && 0 === strpos( self::key( 'mamcom' ), 'mf_' ) ) {
+			// Jeton gratuit refusé (site réinscrit ailleurs, serveur réinitialisé…) : nouveau jeton, nouvel essai.
+			$mamcom_retry = true;
+			delete_option( 'mamcom_ai_token' );
+			delete_transient( 'mamcom_ai_reg_wait' );
+			$again        = self::openai( $id, $system, $messages );
+			$mamcom_retry = false;
+			return $again;
+		}
+		// @direct-end
 		if ( $code >= 400 ) {
 			return self::http_error( $label, $code, $json );
 		}
