@@ -4,7 +4,7 @@ Tags: accessibilité, rgaa, wcag, woocommerce, texte alternatif
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,6 +52,9 @@ Il corrige ce qui peut l’être automatiquement et vous guide pour le reste. Se
 Les surcouches d’accessibilité ne corrigent pas le code des pages et gênent souvent les utilisateurs de lecteurs d’écran. MyIAAccess modifie directement le HTML envoyé.
 
 == Changelog ==
+
+= 0.2.0 =
+* Nouvelle IA gratuite Z.ai (GLM-4.7-Flash, sans carte bancaire) ; OpenRouter utilise par défaut ses modèles gratuits (openrouter/free) ; Mistral n'est plus présenté comme gratuit (son API demande « API Pay-as-you-go »).
 
 = 0.1.0 =
 * Première version : audit RGAA / WCAG avec et sans corrections, corrections côté serveur, textes alternatifs par l’IA, vérifications manuelles, déclaration d’accessibilité, garde-fou.

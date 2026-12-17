@@ -1,5 +1,9 @@
 # Journal des modifications — MyIAAccess
 
+## 0.2.0 — 17 décembre 2026
+
+- Nouvelle IA gratuite Z.ai (GLM-4.7-Flash, sans carte bancaire) ; OpenRouter utilise par défaut ses modèles gratuits (openrouter/free : DeepSeek, Qwen, GLM, Kimi…) ; Mistral n'est plus présenté comme gratuit (son API demande « API Pay-as-you-go »).
+
 ## 0.1.0 — 15 décembre 2026
 
 Première version.

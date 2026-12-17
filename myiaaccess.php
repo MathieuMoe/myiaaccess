@@ -3,7 +3,7 @@
  * Plugin Name:       MyIAAccess
  * Plugin URI:        https://mam-com.com
  * Description:       Accessibilité réellement corrigée, sans widget superposé : audit automatique RGAA / WCAG des pages clés (accueil, produits, panier, commande), corrections appliquées dans le code envoyé aux visiteurs (zoom, langue, titres des vidéos, liens, étiquettes, lien d'évitement), textes alternatifs des images rédigés par l'IA et enregistrés dans la médiathèque, déclaration d'accessibilité au format RGAA et garde-fou contre les affirmations non prouvées. Gratuit ; une clé de licence débloque la formule Pro.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Mathieu Moe
@@ -21,7 +21,7 @@ if ( defined( 'MYIAACC_FILE' ) ) {
 	return;
 }
 
-define( 'MYIAACC_VERSION', '0.1.0' );
+define( 'MYIAACC_VERSION', '0.2.0' );
 define( 'MYIAACC_FILE', __FILE__ );
 define( 'MYIAACC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MYIAACC_URL', plugin_dir_url( __FILE__ ) );
